@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITCS217 Final Mock Exam Simulator — ICT MU</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1120;
+      --card: #1e293b;
+      --card-hover: #253349;
+      --border: #334155;
+      --border-light: #475569;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.14);
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.15);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.15);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Sarabun", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 88px;
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.25);
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
+    .brand p { font-size: 12px; color: var(--text-muted); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--card-hover); border-color: var(--border-light); }
+    .btn-cyan { border-color: rgba(56, 189, 248, 0.4); color: var(--cyan); }
+    .btn-cyan:hover { background: var(--cyan-bg); }
+    .btn-rose { border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
+    .btn-rose:hover { background: var(--rose-bg); border-color: var(--rose); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border: none;
+      color: #fff;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .timer-box {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+    }
+    .timer-val {
+      font-family: var(--font-mono);
+      font-size: 14px; font-weight: 700;
+      min-width: 56px; text-align: center;
+      color: #fff;
+    }
+    .timer-val.urgent { color: var(--rose); }
+    .timer-btn {
+      padding: 4px 8px; font-size: 11px; font-weight: 700;
+      border-radius: 6px; border: none; cursor: pointer;
+      background: #4f46e5; color: #fff;
+    }
+    .timer-btn:hover { background: #6366f1; }
+    .timer-reset {
+      padding: 4px 7px; font-size: 12px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text-muted); cursor: pointer;
+    }
+    .timer-reset:hover { color: #fff; }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .hidden { display: none !important; }
+
+    /* Blueprint Panel */
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .bp-item {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .bp-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; gap: 8px; }
+    .bp-bar-track { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .bp-bar-fill { height: 100%; border-radius: 99px; }
+
+    /* Set Tabs */
+    .set-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .set-tab {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .set-tab:hover { border-color: var(--border-light); background: var(--card); }
+    .set-tab.active {
+      background: var(--card);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px var(--cyan), 0 8px 20px rgba(56, 189, 248, 0.12);
+    }
+    .set-tab-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .set-tab-num { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--cyan); }
+    .set-tab-score { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .set-tab-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Set Banner */
+    .set-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #1e1b4b 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .pill-indigo {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+    .pill-slate {
+      background: var(--bg-deep);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-head h2 { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .sec-head p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Questions */
+    .q-list { display: flex; flex-direction: column; gap: 16px; }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .q-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .q-text { font-size: 15px; font-weight: 600; color: #fff; }
+    .q-num { font-family: var(--font-mono); color: var(--cyan); margin-right: 6px; }
+
+    /* MCQ Options */
+    .opt-list { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover { border-color: var(--border-light); background: #131c31; }
+    .opt-letter {
+      width: 24px; height: 24px;
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .opt-btn.selected .opt-letter { background: var(--cyan); color: #0f172a; }
+    .opt-btn.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #d1fae5;
+    }
+    .opt-btn.correct .opt-letter { background: var(--emerald); color: #0f172a; }
+    .opt-btn.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: #ffe4e6;
+    }
+    .opt-btn.wrong .opt-letter { background: var(--rose); color: #fff; }
+
+    .exp-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    /* Written / Part B */
+    .code-block, pre.mono-box {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      color: #e2e8f0;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--cyan);
+    }
+    table.data-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-top: 8px;
+      background: var(--bg-deep);
+    }
+    table.data-tbl th, table.data-tbl td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+    }
+    table.data-tbl th { background: #172033; color: #cbd5e1; }
+
+    .work-area {
+      width: 100%;
+      min-height: 82px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      resize: vertical;
+    }
+    .work-area:focus { outline: none; border-color: var(--cyan); }
+
+    .sol-box {
+      background: var(--bg-deep);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rubric-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .score-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sc-btn {
+      min-width: 38px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sc-btn:hover { border-color: var(--cyan); }
+    .sc-btn.active-full { background: var(--emerald); border-color: var(--emerald); color: #0f172a; }
+    .sc-btn.active-part { background: var(--amber); border-color: var(--amber); color: #0f172a; }
+    .sc-btn.active-zero { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    /* Summary Dashboard */
+    .dash-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .dash-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .dash-metrics { display: flex; flex-wrap: wrap; gap: 12px; }
+    .metric-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      min-width: 110px;
+      text-align: center;
+    }
+    .metric-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .metric-val { font-family: var(--font-mono); font-size: 22px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    .lec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 35;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+    }
+    .bottom-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      max-width: 420px; width: 100%;
+      padding: 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px; right: 20px; z-index: 60;
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Print Styling */
+    @media print {
+      body { background: #fff !important; color: #111 !important; padding-bottom: 0; }
+      .topbar, .bottom-bar, .set-tabs, .controls, .no-print { display: none !important; }
+      .card, .q-card, .set-banner, .dash-card, .sol-box, .code-block, pre.mono-box {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      .q-text, .opt-btn, code { color: #111 !important; background: #f8fafc !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">217</div>
+        <div>
+          <h1>ITCS217 Final Mock Exam — <span style="color:var(--cyan)">ICT MU</span></h1>
+          <p>Computer Data Communications (Lectures 9–15) • 30 Points / Set • Offline Ready</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-cyan" onclick="toggleBlueprint()">📊 Blueprint &amp; Weights</button>
+        <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
+        <button class="btn btn-rose" onclick="openResetModal()">↺ Reset Current Set</button>
+        <div class="timer-box">
+          <span style="font-size:13px">⏱</span>
+          <span id="timerDisplay" class="timer-val">120:00</span>
+          <button id="timerToggleBtn" class="timer-btn" onclick="toggleTimer()">Start</button>
+          <button class="timer-reset" onclick="resetTimer()" title="Reset 120m Timer">↺</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Collapsible Exam Blueprint Panel -->
+    <section id="blueprintPanel" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:16px;font-weight:800;color:#fff;">Exam Blueprint &amp; Estimated Topic Weights (Lectures 9–15)</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">สัดส่วนคะแนนที่คาดคะเนสำหรับข้อสอบไฟนอล ITCS217 (30 คะแนน = Part A 10 pts + Part B 20 pts)</p>
+        </div>
+        <button class="btn" onclick="toggleBlueprint()">Close ✕</button>
+      </div>
+      <div id="blueprintGrid" class="bp-grid"></div>
+    </section>
+
+    <!-- Set Selector Tabs -->
+    <section>
+      <div id="setTabs" class="set-tabs"></div>
+    </section>
+
+    <!-- Current Set Banner -->
+    <section class="set-banner">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="bannerBadge" class="pill">SET 1</span>
+          <span style="font-size:12px;color:var(--text-muted);">Part A: 10 MCQs (10 pts) • Part B: 6 Written/Calc (20 pts)</span>
+        </div>
+        <h2 id="bannerTitle" style="font-size:22px;font-weight:800;color:#fff;margin-top:6px;"></h2>
+        <p id="bannerSub" style="font-size:13px;color:var(--text-muted);margin-top:2px;"></p>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Live Score</div>
+        <div id="bannerScore" style="font-family:var(--font-mono);font-size:26px;font-weight:800;color:var(--cyan);">-- / 30</div>
+      </div>
+    </section>
+
+    <!-- Summary Dashboard (Visible after Submit) -->
+    <section id="summaryDash" class="dash-card hidden"></section>
+
+    <!-- PART A -->
+    <section style="display:flex;flex-direction:column;gap:14px;">
+      <div class="sec-head">
+        <div>
+          <h2><span class="pill">PART A</span> Multiple Choice (10 × 1 pt = 10 pts)</h2>
+          <p>เลือกคำตอบที่ถูกต้องที่สุด ตรวจคะแนนอัตโนมัติพร้อมเฉลยอ้างอิงสไลด์เมื่อกด Submit</p>
+        </div>
+        <span id="partABadge" class="pill pill-slate">0 / 10 pts</span>
+      </div>
+      <div id="partAContainer" class="q-list"></div>
+    </section>
+
+    <!-- PART B -->
+    <section style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+      <div class="sec-head">
+        <div>
+          <h2><span class="pill pill-indigo">PART B</span> Written, Calculation &amp; Tracing (6 Problems = 20 pts)</h2>
+          <p>พิมพ์วิธีทำหรือคำตอบ จากนั้นเปิดดูเฉลยละเอียดและกดให้คะแนนตัวเองแบบ Partial Credit (0 ถึงคะแนนเต็ม)</p>
+        </div>
+        <span id="partBBadge" class="pill pill-slate">0 / 20 pts</span>
+      </div>
+      <div id="partBContainer" class="q-list"></div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div style="font-size:13px;color:var(--text-muted);">
+        <strong id="mcqProgress" style="color:var(--cyan);font-family:var(--font-mono);">0/10</strong> MCQs answered •
+        <strong id="writtenProgress" style="color:var(--indigo);font-family:var(--font-mono);">0/6</strong> Part B graded
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Top</button>
+        <button class="btn btn-primary" onclick="submitExam()">✓ Submit &amp; Grade Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Modal -->
+  <div id="resetModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="font-size:17px;font-weight:800;color:#fff;">Reset Current Exam Set?</h3>
+      <p style="font-size:13px;color:var(--text-muted);">
+        คำตอบและคะแนนทั้งหมดของ <strong id="resetSetLabel" style="color:var(--cyan);">Set 1</strong> จะถูกล้างออก ยืนยันหรือไม่?
+      </p>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeResetModal()">Cancel</button>
+        <button class="btn btn-rose" style="background:var(--rose);color:#fff;border-color:var(--rose);" onclick="confirmReset()">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BLUEPRINT DATA
+    // =========================================================================
+    const BLUEPRINT = [
+      { lec: 'L9',  name: 'Intro DLL, Addressing, ARP & DHCP', pct: 12, color: '#10b981' },
+      { lec: 'L10', name: 'Framing, Flow Control, ARQ & HDLC', pct: 18, color: '#818cf8' },
+      { lec: 'L11', name: 'Error Detection & Correction (CRC, Hamming, Checksum)', pct: 22, color: '#38bdf8' },
+      { lec: 'L12', name: 'Media Access Control (ALOHA, CSMA/CD, CSMA/CA, CDMA)', pct: 18, color: '#0ea5e9' },
+      { lec: 'L13', name: 'Ethernet Frame, MAC, Standards & Switching', pct: 12, color: '#a78bfa' },
+      { lec: 'L14', name: 'Telecom, SONET, ATM, WLAN & Bluetooth', pct: 8,  color: '#f59e0b' },
+      { lec: 'L15', name: 'STP, VLAN (802.1Q), Virtual Circuit & Crossbar', pct: 10, color: '#f472b6' }
+    ];
+
+    // =========================================================================
+    // 2. ALL 5 COMPLETE EXAM SETS (30 PTS EACH, 100% UNIQUE & VERIFIED)
+    // =========================================================================
+    const EXAM_SETS = [
+      // -----------------------------------------------------------------------
+      // SET 1: Balanced Classic ICT MU Final
+      // -----------------------------------------------------------------------
+      {
+        id: 'set1',
+        badge: 'SET 1',
+        title: 'Balanced Classic ICT MU Final',
+        subtitle: 'ชุดมาตรฐานครอบคลุมเนื้อหาหลักทุกบท (L9–L15) • 30 Points',
+        mcqs: [
+          {
+            id: 's1m1', lec: 'L9',
+            q: 'As an IP packet travels from Source Host Alice to Destination Host Bob through two routers (R1 and R2), which addresses change at every hop?',
+            opts: [
+              'Source and Destination IP addresses change; MAC addresses stay constant.',
+              'Source and Destination MAC addresses change at each hop; Source and Destination IP addresses remain constant.',
+              'Only Destination IP changes; MAC addresses stay constant.',
+              'Neither IP nor MAC addresses change.'
+            ],
+            ans: 1,
+            exp: '[L9] Data Link frames operate hop-by-hop (each router strips the old frame and builds a new one with new Src/Dst MAC), while IP addresses operate end-to-end.'
+          },
+          {
+            id: 's1m2', lec: 'L9',
+            q: 'In the DHCP DORA exchange, which messages are broadcast by the client (Dst MAC = FF:FF:FF:FF:FF:FF) and which are typically unicast by the server?',
+            opts: [
+              'Client broadcasts Discover & Request; Server unicasts Offer & ACK.',
+              'Client broadcasts Offer & ACK; Server unicasts Discover & Request.',
+              'All four DORA messages are unicast.',
+              'Only DHCP Discover is broadcast; Request, Offer, and ACK are unicast.'
+            ],
+            ans: 0,
+            exp: '[L9] Client broadcasts DHCP Discover (finding servers) and DHCP Request (notifying all servers which offer was accepted); Server replies with Offer and ACK.'
+          },
+          {
+            id: 's1m3', lec: 'L10',
+            q: 'In HDLC bit-oriented framing (Flag = 01111110), what is the exact rule for bit stuffing at the sender?',
+            opts: [
+              'Insert a 1 after every five consecutive 0s.',
+              'Insert a 0 after every five consecutive 1s in the data.',
+              'Insert an ESC byte before every Flag byte.',
+              'Invert every 8th bit of the payload.'
+            ],
+            ans: 1,
+            exp: '[L10] Bit stuffing inserts an extra 0 immediately after five consecutive 1s so the data can never accidentally form the flag 01111110.'
+          },
+          {
+            id: 's1m4', lec: 'L10',
+            q: 'What is the fundamental difference between the Receiver Window size (Wr) in Go-Back-N ARQ versus Selective Repeat ARQ?',
+            opts: [
+              'GBN has Wr = 2^m - 1; SR has Wr = 1.',
+              'GBN has Wr = 1 (discards out-of-order frames); SR has Wr = 2^(m-1) (buffers out-of-order frames).',
+              'Both GBN and SR have Wr = 1.',
+              'Both GBN and SR have Wr = 2^m.'
+            ],
+            ans: 1,
+            exp: '[L10] Go-Back-N always uses Wr = 1 and discards out-of-order frames; Selective Repeat uses Wr = Ws = 2^(m-1) and buffers out-of-order frames.'
+          },
+          {
+            id: 's1m5', lec: 'L11',
+            q: 'If a CRC generator polynomial has degree k (e.g., CRC-16 has k = 16), what burst error detection guarantee does it provide?',
+            opts: [
+              'It can correct all burst errors up to length k.',
+              'It can detect ALL burst errors of length less than or equal to k.',
+              'It can only detect single-bit errors.',
+              'It can detect only even-length burst errors.'
+            ],
+            ans: 1,
+            exp: '[L11] A CRC generator of degree k is guaranteed to detect 100% of all burst errors of length <= k.'
+          },
+          {
+            id: 's1m6', lec: 'L12',
+            q: 'In IEEE 802.11 Wi-Fi, how does the RTS/CTS mechanism with NAV help solve the Hidden Node Problem?',
+            opts: [
+              'It increases the radio transmission power of all stations.',
+              'Stations that hear the CTS from the receiver set their NAV (virtual carrier sense) and defer transmission even if they cannot hear the sender.',
+              'It switches the wireless channel to full-duplex CSMA/CD.',
+              'It assigns a unique Walsh code to every Wi-Fi client.'
+            ],
+            ans: 1,
+            exp: '[L12] Hidden nodes cannot hear the sender\'s RTS, but they hear the receiver\'s CTS (carrying the Duration field), set their NAV > 0, and stay silent.'
+          },
+          {
+            id: 's1m7', lec: 'L13',
+            q: 'In Standard Ethernet (IEEE 802.3), what is the Start Frame Delimiter (SFD) bit pattern and the minimum frame length (excluding Preamble & SFD)?',
+            opts: [
+              'SFD = 01111110; Minimum frame = 46 bytes',
+              'SFD = 10101011; Minimum frame = 64 bytes (512 bits)',
+              'SFD = 10101010; Minimum frame = 53 bytes',
+              'SFD = 11111111; Minimum frame = 1518 bytes'
+            ],
+            ans: 1,
+            exp: '[L13] Ethernet SFD is 1 byte (10101011) and minimum frame length is 64 bytes (512 bits) to satisfy CSMA/CD collision detection.'
+          },
+          {
+            id: 's1m8', lec: 'L13',
+            q: 'How do you identify whether an Ethernet destination MAC address (e.g., 47:20:1B:2E:08:EE) is Unicast or Multicast?',
+            opts: [
+              'Check the last hex digit: even = Unicast, odd = Multicast.',
+              'Check the 2nd hex digit from the left (LSB of Byte 1): even = Unicast, odd = Multicast.',
+              'Check the first hex digit: 0 = Unicast, F = Multicast.',
+              'All 48-bit MAC addresses are Unicast.'
+            ],
+            ans: 1,
+            exp: '[L13] Because each byte is transmitted LSB-first, the 2nd hex digit from the left determines Unicast (even, LSB=0) vs Multicast (odd, LSB=1). 47 -> 7 is odd -> Multicast.'
+          },
+          {
+            id: 's1m9', lec: 'L14',
+            q: 'What is the fixed size and structure of an ATM (Asynchronous Transfer Mode) cell?',
+            opts: [
+              '64 bytes (18-byte header + 46-byte payload)',
+              '53 bytes (5-byte header + 48-byte payload)',
+              '53 bytes (8-byte header + 45-byte payload)',
+              '48 bytes (5-byte header + 43-byte payload)'
+            ],
+            ans: 1,
+            exp: '[L14] ATM uses fixed 53-byte cells consisting of a 5-byte header (containing VPI/VCI) and a 48-byte payload.'
+          },
+          {
+            id: 's1m10', lec: 'L15',
+            q: 'How do a Repeater/Hub, a 2-port Bridge, and an N-port Switch affect collision domains?',
+            opts: [
+              'Repeater/Hub creates 1 shared collision domain; Bridge splits into 2; N-port Switch splits into N separate collision domains.',
+              'All three devices create 1 single collision domain.',
+              'Repeater splits collision domains; Switch merges them into one.',
+              'Only Routers can separate collision domains.'
+            ],
+            ans: 0,
+            exp: '[L15] Hub/Repeater (L1) shares 1 collision domain; Bridge (L2) separates 2 domains; Switch (L2 multi-port bridge) gives each port its own collision domain.'
+          }
+        ],
+        written: [
+          {
+            id: 's1w1', lec: 'L10', pts: 3,
+            title: 'HDLC Bit Stuffing & Unstuffing',
+            prompt: '(a) Perform HDLC <strong>bit stuffing</strong> on the data: <code>011111101111101111111</code><br>(b) Perform HDLC <strong>bit unstuffing</strong> on the received data: <code>011111011011111001</code>',
+            solution: `
+              <div><strong>(a) Bit Stuffing</strong> (insert <code>0</code> after every five consecutive <code>1</code>s):</div>
+              <pre class="mono-box">Original: 0[11111]10[11111]0[11111]11
+Stuffed : 011111<strong>0</strong>1011111<strong>0</strong>011111<strong>0</strong>11</pre>
+              <div><strong>(b) Bit Unstuffing</strong> (remove the <code>0</code> immediately after five consecutive <code>1</code>s):</div>
+              <pre class="mono-box">Received : 011111(0)11011111(0)01
+Unstuffed: 0111111101111101</pre>
+              <div><strong>Rubric (3 pts):</strong> (a) 2 pts (all 3 stuffed zeros correct); (b) 1 pt (both stuffed zeros removed).</div>
+            `
+          },
+          {
+            id: 's1w2', lec: 'L10', pts: 3,
+            title: 'Bandwidth-Delay Product (BDP) & Link Utilization',
+            prompt: 'A link has bandwidth <strong>2 Mbps</strong> and round-trip time (RTT) <strong>25 ms</strong>. Each frame is <strong>1,000 bits</strong>.<br>(a) Calculate the Bandwidth-Delay Product (in bits).<br>(b) Calculate link utilization (%) for <strong>Stop-and-Wait ARQ</strong>.<br>(c) Calculate link utilization (%) for <strong>Go-Back-N ARQ</strong> with window size <strong>15 frames</strong>.',
+            solution: `
+              <pre class="mono-box">(a) BDP = Bandwidth × RTT = (2 × 10⁶ bps) × (25 × 10⁻³ s) = 50,000 bits
+(b) Stop-and-Wait: sends 1,000 bits per RTT
+    Utilization = 1,000 / 50,000 = 0.02 = 2%
+(c) Go-Back-N (W = 15): sends 15 × 1,000 = 15,000 bits per RTT
+    Utilization = 15,000 / 50,000 = 0.30 = 30%</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt each for (a) 50,000 bits, (b) 2%, and (c) 30%.</div>
+            `
+          },
+          {
+            id: 's1w3', lec: 'L11', pts: 4,
+            title: 'CRC Modulo-2 Division (Encoder & Checker)',
+            prompt: 'Given Dataword = <code>101101</code> and Divisor = <code>1011</code> (x³ + x + 1).<br>(a) Compute the 3-bit CRC remainder and the 9-bit Codeword at the sender.<br>(b) Show the checker division on the uncorrupted codeword to verify Syndrome = <code>000</code>.',
+            solution: `
+              <pre class="mono-box">(a) Sender: Augmented Dividend = 101101000
+         1 0 0 0 0 1
+       _______________
+1011 ) 1 0 1 1 0 1 0 0 0
+       1 0 1 1
+       -------
+         0 0 0 0 1 0 0 0   (bring down until 1000)
+                 1 0 1 1
+                 -------
+                   0 1 1   --> 3-bit CRC Remainder = 011
+    Final 9-bit Codeword = 101101011
+
+(b) Checker on 101101011:
+    101101011 XOR 101100000 = 000001011
+    1011 XOR 1011 = 000 (Zero Syndrome --> ACCEPT)</pre>
+              <div><strong>Rubric (4 pts):</strong> 1 pt augmented dividend; 2 pts sender division &amp; codeword <code>101101011</code>; 1 pt checker verification = <code>000</code>.</div>
+            `
+          },
+          {
+            id: 's1w4', lec: 'L11', pts: 4,
+            title: 'Hamming(11,7) Error Detection & Correction',
+            prompt: `A receiver receives the 11-bit even-parity Hamming codeword <code>10010100101</code> (positions 11 down to 1):
+            <table class="data-tbl">
+              <tr><th>d7(11)</th><th>d6(10)</th><th>d5(9)</th><th>r8(8)</th><th>d4(7)</th><th>d3(6)</th><th>d2(5)</th><th>r4(4)</th><th>d1(3)</th><th>r2(2)</th><th>r1(1)</th></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+            </table>
+            Calculate parity checks <code>r1, r2, r4, r8</code>, find the corrupted bit position, and write the corrected 11-bit codeword.`,
+            solution: `
+              <pre class="mono-box">• r1 {1,3,5,7,9,11}  : 1+1+0+0+0+1 = 3 (odd  -> invalid) => r1 = 1
+• r2 {2,3,6,7,10,11} : 0+1+1+0+0+1 = 3 (odd  -> invalid) => r2 = 1
+• r4 {4,5,6,7}       : 0+0+1+0     = 1 (odd  -> invalid) => r4 = 1
+• r8 {8,9,10,11}     : 1+0+0+1     = 2 (even -> valid)   => r8 = 0
+
+Error Position = (r8 r4 r2 r1)₂ = (0111)₂ = 7 (bit d4)
+Flip position 7 (0 -> 1) ==> Corrected Codeword: 10011100101</pre>
+              <div><strong>Rubric (4 pts):</strong> 2 pts for r1..r8 checks; 1 pt for position 7; 1 pt for corrected codeword <code>10011100101</code>.</div>
+            `
+          },
+          {
+            id: 's1w5', lec: 'L12', pts: 3,
+            title: 'CDMA Multiplexing & Demultiplexing (Walsh W4)',
+            prompt: 'Using 4-chip Walsh codes: <code>A=[+1,+1,+1,+1]</code>, <code>B=[+1,-1,+1,-1]</code>, <code>C=[+1,+1,-1,-1]</code>, <code>D=[+1,-1,-1,+1]</code>.<br>Station 1 sends <strong>Bit 0</strong>, Station 2 sends <strong>Bit 1</strong>, Station 3 is <strong>Silent</strong>, Station 4 sends <strong>Bit 0</strong>.<br>(a) Compute the composite signal on the channel.<br>(b) Show the demultiplexing calculation for Station 2 (B) to recover its bit.',
+            solution: `
+              <pre class="mono-box">(a) Encoding (Bit 0 = -1, Bit 1 = +1, Silent = 0):
+    Stn 1 (-A): [-1, -1, -1, -1]
+    Stn 2 (+B): [+1, -1, +1, -1]
+    Stn 3 ( 0): [ 0,  0,  0,  0]
+    Stn 4 (-D): [-1, +1, +1, -1]
+    ---------------------------------
+    Composite S = [-1, -1, +1, -3]
+
+(b) Demux for Station 2 (B):
+    S · B = (-1)(+1) + (-1)(-1) + (+1)(+1) + (-3)(-1) = -1 + 1 + 1 + 3 = +4
+    +4 / 4 = +1  ==> Bit 1</pre>
+              <div><strong>Rubric (3 pts):</strong> 2 pts for composite signal <code>[-1, -1, +1, -3]</code>; 1 pt for Station 2 inner product &amp; Bit 1.</div>
+            `
+          },
+          {
+            id: 's1w6', lec: 'L15', pts: 3,
+            title: 'Multistage Crossbar Switch Analysis',
+            prompt: 'A <strong>20 × 20</strong> 3-stage crossbar switch uses <strong>n = 5</strong> inputs per Stage-1 switch and <strong>k = 2</strong> middle-stage switches.<br>(a) Calculate the crosspoints in a single-stage 20 × 20 crossbar.<br>(b) Calculate total crosspoints in this 3-stage switch.<br>(c) Find the max simultaneous connections and blocking factor.',
+            solution: `
+              <pre class="mono-box">(a) Single-stage = 20 × 20 = 400 crosspoints
+(b) N/n = 20 / 5 = 4 switches in Stage 1 and Stage 3
+    • Stage 1: 4 × (5 × 2) = 40
+    • Stage 2: 2 × (4 × 4) = 32
+    • Stage 3: 4 × (2 × 5) = 40
+    Total 3-stage = 40 + 32 + 40 = 112 crosspoints
+(c) Max simultaneous connections = k × (N/n) = 2 × 4 = 8
+    Blocking factor = 8 / 20 = 0.40 (40%)</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt each for (a) 400, (b) 112, and (c) 8 connections / blocking factor 8/20.</div>
+            `
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // SET 2: Heavy Calculation & Protocol Tracing
+      // -----------------------------------------------------------------------
+      {
+        id: 'set2',
+        badge: 'SET 2',
+        title: 'Heavy Calculation & Protocol Tracing',
+        subtitle: 'เน้นคำนวณและไล่ตาราง (ARP, ARQ, Checksum, CSMA/CD, SONET, Switch) • 30 Points',
+        mcqs: [
+          {
+            id: 's2m1', lec: 'L9',
+            q: 'In Ethernet ARP, what are the Opcode values and casting types of ARP Request vs ARP Reply?',
+            opts: [
+              'Request: Opcode 1 (Broadcast); Reply: Opcode 2 (Unicast).',
+              'Request: Opcode 2 (Unicast); Reply: Opcode 1 (Broadcast).',
+              'Request: Opcode 1 (Multicast); Reply: Opcode 2 (Broadcast).',
+              'Both Request and Reply are Broadcast.'
+            ],
+            ans: 0,
+            exp: '[L9] ARP Request uses Opcode 1 and is sent as a Layer-2 Broadcast; ARP Reply uses Opcode 2 and is sent as a Unicast directly back to the requester.'
+          },
+          {
+            id: 's2m2', lec: 'L9',
+            q: 'Which HDLC connection mode uses an unbalanced Primary/Secondary relationship where the secondary can ONLY respond after being polled?',
+            opts: [
+              'Asynchronous Balanced Mode (ABM)',
+              'Normal Response Mode (NRM)',
+              'Asynchronous Response Mode (ARM)',
+              'Full-Duplex Peer Mode'
+            ],
+            ans: 1,
+            exp: '[L9] In NRM (Normal Response Mode), the primary station controls the link and secondary stations only transmit after being polled/permitted.'
+          },
+          {
+            id: 's2m3', lec: 'L10',
+            q: 'In Stop-and-Wait ARQ, why are 1-bit sequence numbers (0 and 1) and ACK numbers (0 and 1) both required?',
+            opts: [
+              'To support pipelining of 2 frames at once.',
+              'Frame numbers detect duplicate frames; ACK numbers detect old/delayed ACKs.',
+              'To calculate the CRC-32 remainder.',
+              'To replace the retransmission timer.'
+            ],
+            ans: 1,
+            exp: '[L10] Frame sequence numbers (0/1) let the receiver detect duplicate frames, while ACK numbers (0/1) let the sender detect delayed/old ACKs.'
+          },
+          {
+            id: 's2m4', lec: 'L10',
+            q: 'In Selective Repeat ARQ with m sequence-number bits, what is the maximum allowed sender and receiver window size to avoid sequence ambiguity?',
+            opts: [
+              '2^m',
+              '2^m - 1',
+              '2^(m-1)  (one-half of 2^m)',
+              'm - 1'
+            ],
+            ans: 2,
+            exp: '[L10] Selective Repeat requires Ws = Wr <= 2^(m-1) = 2^m / 2 (always an even number for m >= 2).'
+          },
+          {
+            id: 's2m5', lec: 'L11',
+            q: 'Which of the following errors will NOT be detected by a standard 1\'s complement Internet Checksum?',
+            opts: [
+              'A single-bit flip in the first word.',
+              'One word is incremented by +2 and another word is decremented by -2.',
+              'All bits of the checksum are inverted.',
+              'A single-bit flip in the last word.'
+            ],
+            ans: 1,
+            exp: '[L11] Because checksum relies on addition, equal and opposite changes (+2 and -2) cancel out, leaving the sum and checksum unchanged.'
+          },
+          {
+            id: 's2m6', lec: 'L12',
+            q: 'How does Slotted ALOHA improve upon Pure ALOHA?',
+            opts: [
+              'It adds carrier sensing before transmitting.',
+              'It divides time into slots of T_fr and restricts transmission to slot boundaries, cutting vulnerable time in half from 2×T_fr to T_fr.',
+              'It uses RTS/CTS handshaking.',
+              'It eliminates collisions completely.'
+            ],
+            ans: 1,
+            exp: '[L12] Slotted ALOHA forces stations to transmit only at the start of a time slot, reducing vulnerable time from 2×T_fr to T_fr.'
+          },
+          {
+            id: 's2m7', lec: 'L12',
+            q: 'In CSMA persistence methods, how does p-persistent differ from 1-persistent when the channel becomes idle?',
+            opts: [
+              'p-persistent transmits immediately with probability 1.',
+              'p-persistent transmits with probability p, or waits a time slot with probability 1 - p.',
+              'p-persistent never senses the channel.',
+              'p-persistent waits a random backoff time before sensing again when busy.'
+            ],
+            ans: 1,
+            exp: '[L12] When idle, 1-persistent transmits immediately (p=1), whereas p-persistent transmits with probability p and defers one slot with probability 1-p.'
+          },
+          {
+            id: 's2m8', lec: 'L13',
+            q: 'Which physical-layer encoding scheme is used by 100Base-TX Fast Ethernet over Category 5 UTP?',
+            opts: [
+              'Manchester encoding',
+              '4B/5B + MLT-3',
+              '4B/5B + NRZ-I',
+              '4D-PAM5'
+            ],
+            ans: 1,
+            exp: '[L13] 100Base-TX uses 4B/5B block coding (for synchronization) combined with MLT-3 line coding over 2 pairs of Cat 5 UTP.'
+          },
+          {
+            id: 's2m9', lec: 'L14',
+            q: 'What are the exact dimensions and frame rate of a SONET STS-1 frame?',
+            opts: [
+              '9 rows × 90 columns (810 bytes) at 8,000 frames/sec',
+              '8 rows × 90 columns (720 bytes) at 1,000 frames/sec',
+              '9 rows × 270 columns (2,430 bytes) at 8,000 frames/sec',
+              '53 bytes at 8,000 frames/sec'
+            ],
+            ans: 0,
+            exp: '[L14] An STS-1 frame is 9 rows × 90 columns = 810 bytes, transmitted 8,000 times per second (51.840 Mbps).'
+          },
+          {
+            id: 's2m10', lec: 'L15',
+            q: 'What is the size of an IEEE 802.1Q VLAN tag, its TPID value, and its VLAN ID (VID) bit length?',
+            opts: [
+              '2 bytes, TPID 0x0800, 8-bit VID',
+              '4 bytes, TPID 0x8100, 12-bit VID (up to 4,096 VLANs)',
+              '6 bytes, TPID 0x8100, 16-bit VID',
+              '4 bytes, TPID 0x0806, 12-bit VID'
+            ],
+            ans: 1,
+            exp: '[L15] IEEE 802.1Q adds a 4-byte tag: 2-byte TPID (0x8100), 3-bit Priority, 1-bit CFI, and 12-bit VID (2^12 = 4,096 VLANs).'
+          }
+        ],
+        written: [
+          {
+            id: 's2w1', lec: 'L9', pts: 3,
+            title: 'Multi-hop Frame & Packet Header Tracing',
+            prompt: 'Alice (<code>IP_A, MAC_A</code>) sends a packet to Bob (<code>IP_B, MAC_B</code>) through Router R1 (left: <code>MAC_1</code>, right: <code>MAC_2</code>) and Router R2 (left: <code>MAC_3</code>, right: <code>MAC_4</code>).<br>State <strong>(Dst MAC, Src MAC, Src IP, Dst IP)</strong> on Link 1 (Alice→R1), Link 2 (R1→R2), and Link 3 (R2→Bob).',
+            solution: `
+              <pre class="mono-box">Link 1 (Alice -> R1): DstMAC = MAC_1, SrcMAC = MAC_A, SrcIP = IP_A, DstIP = IP_B
+Link 2 (R1 -> R2)   : DstMAC = MAC_3, SrcMAC = MAC_2, SrcIP = IP_A, DstIP = IP_B
+Link 3 (R2 -> Bob)  : DstMAC = MAC_B, SrcMAC = MAC_4, SrcIP = IP_A, DstIP = IP_B</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt for each link with all 4 addresses correct.</div>
+            `
+          },
+          {
+            id: 's2w2', lec: 'L10', pts: 3,
+            title: 'Go-Back-N vs Selective Repeat Window & Sequence Tracing',
+            prompt: 'A link uses <strong>m = 4</strong> sequence number bits.<br>(a) State the maximum Send and Receive window sizes for Go-Back-N and Selective Repeat.<br>(b) List the sequence numbers for 20 consecutive frames sent without loss.<br>(c) If Frames 0–5 are sent and <strong>Frame 2 is lost</strong>, which frame(s) are retransmitted under GBN vs SR?',
+            solution: `
+              <pre class="mono-box">(a) GBN: Ws = 2⁴ - 1 = 15, Wr = 1
+    SR : Ws = 2⁴ / 2 = 8,  Wr = 8
+(b) 20 frames (mod 16): 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0,1,2,3
+(c) GBN: Receiver discards 3,4,5; Sender retransmits Frames 2, 3, 4, 5.
+    SR : Receiver buffers 3,4,5 & sends NAK 2; Sender retransmits ONLY Frame 2.</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt each for (a), (b), and (c).</div>
+            `
+          },
+          {
+            id: 's2w3', lec: 'L11', pts: 4,
+            title: '8-Bit One\'s Complement Checksum (Sender & Receiver)',
+            prompt: 'Compute the 8-bit 1\'s complement checksum for these three 8-bit words:<div class="code-block">Word 1: 10101001 &nbsp;|&nbsp; Word 2: 00111001 &nbsp;|&nbsp; Word 3: 11000110</div>(a) Show the wrapped sum and final 8-bit checksum at the sender.<br>(b) Verify at the receiver (adding all 4 words) that the result is accepted.',
+            solution: `
+              <pre class="mono-box">(a) Sender:
+      10101001 (169)
+    + 00111001 ( 57) = 11100010 (226)
+    + 11000110 (198) = 1 10101000 (424, Carry = 1)
+    Wrap carry (+1)  = 10101001 (Wrapped Sum)
+    1's Complement   = 01010110 (Checksum)
+
+(b) Receiver (Sum of 3 words + Checksum):
+    10101001 (wrapped sum of data) + 01010110 (checksum) = 11111111
+    1's Complement = 00000000 (All 0s --> ACCEPT)</pre>
+              <div><strong>Rubric (4 pts):</strong> 1 pt addition; 1 pt wrap-around carry; 1 pt checksum <code>01010110</code>; 1 pt receiver verification <code>00000000</code>.</div>
+            `
+          },
+          {
+            id: 's2w4', lec: 'L12', pts: 4,
+            title: 'CSMA/CD Minimum Frame Size & Exponential Backoff',
+            prompt: 'A CSMA/CD network runs at <strong>10 Mbps</strong> over a max cable length of <strong>2,000 m</strong> with propagation speed <strong>2 × 10⁸ m/s</strong>.<br>(a) Find one-way propagation delay <code>Tp</code> and <code>RTT (2×Tp)</code>.<br>(b) Find the minimum frame size in <strong>bits</strong> and <strong>bytes</strong>.<br>(c) After the 3rd collision (<code>K = 3</code>), what is the range of random number <code>R</code> and possible backoff times <code>TB = R × Tp</code>?',
+            solution: `
+              <pre class="mono-box">(a) Tp  = 2,000 / (2 × 10⁸) = 10 µs
+    RTT = 2 × Tp = 20 µs
+(b) Min Frame Size = 10 Mbps × 20 µs = 200 bits = 25 bytes
+(c) For K = 3: R ∈ {0, 1, 2, 3, 4, 5, 6, 7} (0 to 2³ - 1)
+    TB = R × 10 µs ∈ {0, 10, 20, 30, 40, 50, 60, 70 µs}</pre>
+              <div><strong>Rubric (4 pts):</strong> 1 pt for Tp/RTT; 2 pts for 200 bits / 25 bytes; 1 pt for R range &amp; TB values.</div>
+            `
+          },
+          {
+            id: 's2w5', lec: 'L14', pts: 3,
+            title: 'SONET STS-12 (OC-12) Data Rate Calculation',
+            prompt: 'Calculate the frame size (in bytes) and exact data rate (in Mbps) of a SONET <strong>STS-12 (OC-12)</strong> signal using the formula <code>8000 × 9 × (90 × n) × 8</code>, and state its equivalent SDH <strong>STM</strong> level.',
+            solution: `
+              <pre class="mono-box">• Frame Size = 9 rows × (12 × 90) cols = 9,720 bytes
+• Data Rate  = 8,000 fps × 9,720 bytes × 8 bits/byte
+             = 622,080,000 bps = 622.08 Mbps
+• Equivalent SDH level: STM-4 (since STM-1 = STS-3, 12 / 3 = 4)</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt frame size (9,720 B); 1 pt data rate (622.08 Mbps); 1 pt STM-4.</div>
+            `
+          },
+          {
+            id: 's2w6', lec: 'L15', pts: 3,
+            title: 'Switch MAC Learning & Forwarding Trace',
+            prompt: 'A 4-port Ethernet switch starts with an <strong>empty MAC table</strong> (Port 1=A, Port 2=B, Port 3=C, Port 4=D). Trace the learned entry and forwarding action (Flood ports / Filter port) for:<br>1) A → D &nbsp;&nbsp; 2) D → A &nbsp;&nbsp; 3) B → C &nbsp;&nbsp; 4) C → B',
+            solution: `
+              <pre class="mono-box">1) A -> D: Learn (A:P1). D unknown -> Flood out Ports 2, 3, 4.
+2) D -> A: Learn (D:P4). A known   -> Forward (filter) ONLY out Port 1.
+3) B -> C: Learn (B:P2). C unknown -> Flood out Ports 1, 3, 4.
+4) C -> B: Learn (C:P3). B known   -> Forward (filter) ONLY out Port 2.</pre>
+              <div><strong>Rubric (3 pts):</strong> 1.5 pts for correct MAC table learning; 1.5 pts for correct Flood vs Filter decisions.</div>
+            `
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // SET 3: Wireshark, Framing, Error Control & Wireless
+      // -----------------------------------------------------------------------
+      {
+        id: 'set3',
+        badge: 'SET 3',
+        title: 'Framing, Error Control & Wireless',
+        subtitle: 'เน้น Framing, Hamming, 2D Parity, CDMA, ATM และ STP • 30 Points',
+        mcqs: [
+          {
+            id: 's3m1', lec: 'L9',
+            q: 'In the IEEE 802 Data Link Layer architecture, what are the distinct responsibilities of the LLC vs MAC sublayers?',
+            opts: [
+              'LLC handles physical signaling; MAC handles IP routing.',
+              'LLC handles network-layer interface & protocol multiplexing; MAC handles framing, MAC addressing, medium access, and FCS.',
+              'MAC handles protocol multiplexing; LLC handles CSMA/CD.',
+              'LLC is part of IEEE 802.3; MAC is part of IEEE 802.2.'
+            ],
+            ans: 1,
+            exp: '[L9] LLC (IEEE 802.2) interfaces with the Network Layer and multiplexes protocols; MAC handles framing, addressing, medium access, and FCS.'
+          },
+          {
+            id: 's3m2', lec: 'L9',
+            q: 'What is the purpose of RARP (Reverse Address Resolution Protocol)?',
+            opts: [
+              'To find a destination\'s MAC address given its IP address.',
+              'To allow a diskless host to discover its own IP address given its MAC address.',
+              'To assign DNS server addresses automatically.',
+              'To prevent switching loops.'
+            ],
+            ans: 1,
+            exp: '[L9] ARP maps IP -> MAC, whereas RARP maps MAC -> IP (allowing a station to ask a RARP server for its own IP address).'
+          },
+          {
+            id: 's3m3', lec: 'L10',
+            q: 'In character-oriented (byte-oriented) framing, when must the sender insert an extra ESC byte during byte stuffing?',
+            opts: [
+              'Only when a Flag byte appears in the data.',
+              'Whenever either a Flag byte OR an ESC byte appears in the data.',
+              'After every 5 consecutive 1s.',
+              'At the end of every frame before the trailer.'
+            ],
+            ans: 1,
+            exp: '[L10] Byte stuffing adds an extra ESC byte before every Flag byte AND every ESC byte appearing inside the payload.'
+          },
+          {
+            id: 's3m4', lec: 'L10',
+            q: 'In an HDLC S-frame (Control field starts with 10), match the 2-bit supervisory codes 00, 01, 10, 11:',
+            opts: [
+              '00=RR, 01=RNR, 10=REJ, 11=SREJ',
+              '00=REJ, 01=SREJ, 10=RR, 11=RNR',
+              '00=RR, 01=REJ, 10=RNR, 11=SREJ',
+              '00=SABM, 01=UA, 10=DISC, 11=DM'
+            ],
+            ans: 0,
+            exp: '[L10] HDLC S-frame codes (Lecture 10): 00 = RR (Receive Ready), 01 = RNR (Receive Not Ready), 10 = REJ (Go-Back-N NAK), 11 = SREJ (Selective Repeat NAK).'
+          },
+          {
+            id: 's3m5', lec: 'L11',
+            q: 'A sender transmits at 2 Mbps and experiences a noise burst lasting 10 microseconds (10 µs). How many bits are corrupted?',
+            opts: [
+              '2 bits',
+              '10 bits',
+              '20 bits',
+              '200 bits'
+            ],
+            ans: 2,
+            exp: '[L11] Corrupted bits = Bit rate × Noise duration = (2 × 10^6 bps) × (10 × 10^-6 s) = 20 bits.'
+          },
+          {
+            id: 's3m6', lec: 'L12',
+            q: 'In IEEE 802.11 CSMA/CA, why is SIFS shorter than DIFS?',
+            opts: [
+              'So immediate responses (CTS, DATA, ACK) get higher priority than stations starting new contention.',
+              'To slow down ACK frames.',
+              'Because SIFS is only used for broadcast frames.',
+              'To double the Contention Window.'
+            ],
+            ans: 0,
+            exp: '[L12] SIFS < DIFS ensures that ongoing handshake/response frames (CTS, DATA, ACK) are transmitted before any other station finishes waiting DIFS.'
+          },
+          {
+            id: 's3m7', lec: 'L12',
+            q: 'In Wi-Fi 6 (IEEE 802.11ax), how do OFDMA and MIMO work together?',
+            opts: [
+              'OFDMA separates users in frequency/time (Resource Units); MIMO uses multiple antennas to send multiple spatial streams.',
+              'OFDMA uses multiple antennas; MIMO divides frequency into subcarriers.',
+              'Both OFDMA and MIMO replace CSMA/CA with Token Passing.',
+              'OFDMA is only for 2.4 GHz; MIMO is only for 5 GHz.'
+            ],
+            ans: 0,
+            exp: '[L12] OFDMA allocates subcarriers (Resource Units) to multiple users simultaneously, while MIMO uses multiple antennas for spatial multiplexing/streams.'
+          },
+          {
+            id: 's3m8', lec: 'L13',
+            q: 'How does a Fragment-Free Cut-Through switch differ from a Store-and-Forward switch?',
+            opts: [
+              'Fragment-Free checks the entire frame\'s CRC; Store-and-Forward checks only 6 bytes.',
+              'Fragment-Free checks only the first 64 bytes before forwarding (filtering collision fragments); Store-and-Forward buffers the entire frame and verifies CRC.',
+              'Fragment-Free cannot forward Ethernet frames.',
+              'Store-and-Forward has lower latency than Cut-Through.'
+            ],
+            ans: 1,
+            exp: '[L13] Store-and-Forward buffers the whole frame and checks CRC (needed for QoS), while Fragment-Free Cut-Through checks only the first 64 bytes for collision fragments.'
+          },
+          {
+            id: 's3m9', lec: 'L14',
+            q: 'In VoIP (Voice over IP), what are the roles of SIP and RTP?',
+            opts: [
+              'SIP handles call control/session setup (Control Plane); RTP transports real-time audio/video packets (Media Plane).',
+              'RTP handles call setup; SIP transports audio.',
+              'Both SIP and RTP are optical fiber standards.',
+              'SIP is used in POTS local loops; RTP is used in ATM.'
+            ],
+            ans: 0,
+            exp: '[L14] SIP (RFC 3261) establishes, manages, and terminates sessions (INVITE/200 OK/ACK), while RTP (RFC 3550) carries real-time media with timestamps and sequence numbers.'
+          },
+          {
+            id: 's3m10', lec: 'L15',
+            q: 'What are the three sequential phases of a connection-oriented Virtual Circuit (VC) network?',
+            opts: [
+              'Discover, Offer, ACK',
+              'Setup, Data Transfer, Teardown',
+              'Sense, Transmit, Backoff',
+              'Learning, Flooding, Filtering'
+            ],
+            ans: 1,
+            exp: '[L15] Virtual Circuit networks operate in 3 phases: (1) Setup (building VC tables), (2) Data Transfer (forwarding via VCI), and (3) Teardown (removing entries).'
+          }
+        ],
+        written: [
+          {
+            id: 's3w1', lec: 'L10', pts: 3,
+            title: 'Byte Stuffing, Unstuffing & Overhead',
+            prompt: 'A byte-oriented protocol receives the 6-byte payload: <code>D1  FLAG  D2  ESC  D3  FLAG</code>.<br>(a) Write the byte-stuffed payload sent inside the frame.<br>(b) How many overhead bytes were added by stuffing?<br>(c) Explain how the receiver unstuffs <code>ESC ESC</code> vs <code>ESC FLAG</code>.',
+            solution: `
+              <pre class="mono-box">(a) Stuffed payload (9 bytes): D1  ESC FLAG  D2  ESC ESC  D3  ESC FLAG
+(b) Overhead added = 3 extra ESC bytes (6 bytes -> 9 bytes)
+(c) Whenever the receiver sees ESC, it discards that ESC and treats the
+    very next byte (whether ESC or FLAG) as normal data, not a control byte.</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt stuffed payload; 1 pt overhead count (3 bytes); 1 pt unstuffing explanation.</div>
+            `
+          },
+          {
+            id: 's3w2', lec: 'L11', pts: 4,
+            title: 'Hamming(11,7) Code Encoding',
+            prompt: 'Encode the 7-bit dataword <code>1011001</code> (d7 d6 d5 d4 d3 d2 d1) into an 11-bit even-parity Hamming codeword (format: <code>d7 d6 d5 r8 d4 d3 d2 r4 d1 r2 r1</code>). Show the calculation for <code>r1, r2, r4, r8</code>.',
+            solution: `
+              <pre class="mono-box">Data positions: d7(11)=1, d6(10)=0, d5(9)=1, d4(7)=1, d3(6)=0, d2(5)=0, d1(3)=1
+• r1 covers {3,5,7,9,11}  = {1,0,1,1,1} -> four 1s (even) => r1 = 0
+• r2 covers {3,6,7,10,11} = {1,0,1,0,1} -> three 1s (odd) => r2 = 1
+• r4 covers {5,6,7}       = {0,0,1}     -> one 1 (odd)    => r4 = 1
+• r8 covers {9,10,11}     = {1,0,1}     -> two 1s (even)  => r8 = 0
+
+Final 11-bit Codeword (pos 11..1): 1 0 1 0 1 0 0 1 1 1 0  (10101001110)</pre>
+              <div><strong>Rubric (4 pts):</strong> 1 pt placing data bits; 2 pts calculating r1=0, r2=1, r4=1, r8=0; 1 pt final codeword <code>10101001110</code>.</div>
+            `
+          },
+          {
+            id: 's3w3', lec: 'L11', pts: 3,
+            title: '2D Even Parity Error Location & Limitation',
+            prompt: `A receiver receives this 4×5 2D Even-Parity matrix (3×4 data + row/col parities):
+            <pre class="mono-box">Row 1: 1  0  1  0 | 0
+Row 2: 1  1  0  1 | 0
+Row 3: 0  1  1  0 | 0
+-------+----------+--
+Col P: 0  0  1  1 | 0</pre>
+            (a) Identify the exact <code>(Row, Col)</code> of the single-bit error and fix it.<br>(b) Explain what 4-bit error pattern 2D parity CANNOT detect.`,
+            solution: `
+              <pre class="mono-box">(a) Row 2 has three 1s (odd -> error in Row 2).
+    Col 3 has three 1s (odd -> error in Col 3).
+    Error is at (Row 2, Col 3). Flip 0 -> 1 so Row 2 becomes: 1 1 1 1 | 0.
+(b) Undetectable pattern: 4 bit errors forming a rectangle (2 bits flipped in
+    one row and 2 bits flipped in the exact same columns of another row),
+    because every row and column still maintains even parity.</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt locating (Row 2, Col 3); 1 pt flipping 0→1; 1 pt explaining the 4-bit rectangle undetectable case.</div>
+            `
+          },
+          {
+            id: 's3w4', lec: 'L12', pts: 4,
+            title: 'CDMA Demultiplexing (Walsh W4)',
+            prompt: 'Using 4-chip Walsh codes (<code>A=[+1,+1,+1,+1]</code>, <code>B=[+1,-1,+1,-1]</code>, <code>C=[+1,+1,-1,-1]</code>, <code>D=[+1,-1,-1,+1]</code>), the composite signal received is <code>[+2, -2, 0, 0]</code>.<br>Decode what each station (A, B, C, D) transmitted (<strong>Bit 1</strong>, <strong>Bit 0</strong>, or <strong>Silent</strong>).',
+            solution: `
+              <pre class="mono-box">• A: (+2)(+1) + (-2)(+1) + 0 + 0 = 0  --> 0 / 4  =  0  ==> Silent
+• B: (+2)(+1) + (-2)(-1) + 0 + 0 = +4 --> +4 / 4 = +1  ==> Bit 1
+• C: (+2)(+1) + (-2)(+1) + 0 + 0 = 0  --> 0 / 4  =  0  ==> Silent
+• D: (+2)(+1) + (-2)(-1) + 0 + 0 = +4 --> +4 / 4 = +1  ==> Bit 1</pre>
+              <div><strong>Rubric (4 pts):</strong> 1 pt per station (A=Silent, B=Bit 1, C=Silent, D=Bit 1) with inner-product working.</div>
+            `
+          },
+          {
+            id: 's3w5', lec: 'L14', pts: 3,
+            title: 'ATM Cell Switching & UNI vs NNI Headers',
+            prompt: 'An ATM cell arrives at <strong>Interface 1</strong> with <code>VPI = 153, VCI = 67</code>. The switch table maps <code>In(If 1, VPI 153, VCI 67) → Out(If 3, VPI 140, VCI 92)</code>.<br>(a) State the outgoing interface, VPI, and VCI of the forwarded cell.<br>(b) Compare the bit lengths of VPI and VCI in an ATM <strong>UNI</strong> vs <strong>NNI</strong> header.',
+            solution: `
+              <pre class="mono-box">(a) Outgoing Interface = 3, new VPI = 140, new VCI = 92.
+(b) • UNI (User-to-Network Interface): 8-bit VPI + 16-bit VCI = 24 bits total.
+    • NNI (Network-to-Network Interface): 12-bit VPI + 16-bit VCI = 28 bits total.</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt for (a); 1 pt for UNI (8+16=24 bits); 1 pt for NNI (12+16=28 bits).</div>
+            `
+          },
+          {
+            id: 's3w6', lec: 'L15', pts: 3,
+            title: 'Spanning Tree Protocol (STP) Loop Prevention',
+            prompt: 'Consider 4 switches (S1, S2, S3, S4) connecting 3 LANs (Cost: Switch→LAN = 1, LAN→Switch = 0):<div class="code-block">S1: P1↔LAN1, P2↔LAN2 &nbsp;|&nbsp; S2: P1↔LAN1, P2↔LAN3<br>S3: P1↔LAN2, P2↔LAN3 &nbsp;|&nbsp; S4: P1↔LAN2, P2↔LAN3</div>(a) Which switch is elected Root Bridge?<br>(b) What is the shortest-path cost from Root to LAN3?<br>(c) Which ports become <strong>Blocking</strong> to eliminate loops?',
+            solution: `
+              <pre class="mono-box">(a) Root Bridge = S1 (smallest Switch ID).
+(b) Shortest-path cost from S1 to LAN3 = 2 (via S1->LAN1->S2->LAN3, or S1->LAN2->S3->LAN3;
+    tie-breaker prefers smaller switch ID S2 -> S1-LAN1-S2-LAN3).
+(c) Blocking ports: S3 Port 2 (to LAN3) and S4 Port 2 (to LAN3) are blocked so
+    LAN3 has only one active path to the Root (via S2).</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt Root=S1; 1 pt cost=2; 1 pt blocking ports (S3-P2 &amp; S4-P2).</div>
+            `
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // SET 4: Deep Dive: ARQ, HDLC, Ethernet & Switching Fabrics
+      // -----------------------------------------------------------------------
+      {
+        id: 'set4',
+        badge: 'SET 4',
+        title: 'Deep Dive: ARQ, HDLC, Ethernet & Fabrics',
+        subtitle: 'เน้น HDLC, ARQ Timing, CRC Checker, Ethernet & TST Switch • 30 Points',
+        mcqs: [
+          {
+            id: 's4m1', lec: 'L9',
+            q: 'How does a standard PPP frame format differ from a standard HDLC frame format?',
+            opts: [
+              'PPP uses fixed 53-byte cells instead of flags.',
+              'PPP adds a Protocol field to identify the upper-layer protocol (and typically uses Address = 0xFF, Control = 0x03).',
+              'PPP removes the FCS field.',
+              'PPP uses 48-bit MAC addresses.'
+            ],
+            ans: 1,
+            exp: '[L9] PPP uses HDLC-style flag framing (0x7E) but adds a Protocol field to identify upper-layer protocols (Cisco HDLC adds a Type field).'
+          },
+          {
+            id: 's4m2', lec: 'L9',
+            q: 'What is the IPv4 Multicast address range and its corresponding Ethernet Multicast MAC prefix?',
+            opts: [
+              '192.168.0.0–192.168.255.255; MAC prefix FF:FF:FF',
+              '224.0.0.0–239.255.255.255; MAC prefix 01:00:5E',
+              '10.0.0.0–10.255.255.255; MAC prefix 00:00:00',
+              '172.16.0.0–172.31.255.255; MAC prefix 01:80:C2'
+            ],
+            ans: 1,
+            exp: '[L9/L13] IPv4 multicast addresses span 224.0.0.0 to 239.255.255.255 and map to Ethernet multicast MAC addresses starting with 01:00:5E.'
+          },
+          {
+            id: 's4m3', lec: 'L10',
+            q: 'Why is Piggybacking used in bidirectional Data Link protocols like HDLC?',
+            opts: [
+              'To eliminate the need for sequence numbers.',
+              'To save bandwidth by combining an ACK inside an outgoing data frame instead of sending a separate ACK frame.',
+              'To double the speed of light in copper cable.',
+              'To prevent bit stuffing.'
+            ],
+            ans: 1,
+            exp: '[L10] Piggybacking reduces frame overhead and saves bandwidth by carrying N(R) acknowledgments inside outgoing I-frames.'
+          },
+          {
+            id: 's4m4', lec: 'L10',
+            q: 'In HDLC connection management, which U-frame commands establish an ABM session, acknowledge it, and terminate it respectively?',
+            opts: [
+              'RR, RNR, REJ',
+              'SABM, UA, DISC',
+              'RTS, CTS, ACK',
+              'SYN, SYN-ACK, FIN'
+            ],
+            ans: 1,
+            exp: '[L10] HDLC uses U-frame SABM (Set Asynchronous Balanced Mode) to request setup, UA (Unnumbered Ack) to confirm, and DISC to disconnect.'
+          },
+          {
+            id: 's4m5', lec: 'L11',
+            q: 'Why is Interleaving used together with Hamming Code?',
+            opts: [
+              'To turn a multi-bit burst error into single-bit errors across multiple codewords so Hamming Code can correct them.',
+              'To compress video data.',
+              'To replace CRC-32 in Ethernet.',
+              'To double the number of parity bits per byte.'
+            ],
+            ans: 0,
+            exp: '[L11] Hamming Code corrects 1 bit per codeword. Interleaving transmits column-by-column so a burst error affects only 1 bit per codeword.'
+          },
+          {
+            id: 's4m6', lec: 'L12',
+            q: 'In IEEE 802.11 CSMA/CA with CW_min = 15, what is the Contention Window (CW) after 2 consecutive failed transmissions?',
+            opts: [
+              '30',
+              '31',
+              '63',
+              '127'
+            ],
+            ans: 2,
+            exp: '[L12] CW grows as 2(CW_old + 1) - 1: Initial 15 -> 1st failure 31 -> 2nd failure 63.'
+          },
+          {
+            id: 's4m7', lec: 'L13',
+            q: 'In legacy half-duplex Gigabit Ethernet (IEEE 802.3z), what are Carrier Extension and Frame Bursting used for?',
+            opts: [
+              'Carrier Extension pads frames to 512 bytes for CSMA/CD; Frame Bursting sends multiple short frames back-to-back.',
+              'Carrier Extension encrypts frames; Frame Bursting compresses them.',
+              'Both are used only in Wi-Fi 6.',
+              'Carrier Extension reduces min frame size to 32 bytes.'
+            ],
+            ans: 0,
+            exp: '[L13] Gigabit Ethernet raised min frame length to 512 bytes (Carrier Extension) and allowed joining multiple frames (Frame Bursting) to maintain efficiency.'
+          },
+          {
+            id: 's4m8', lec: 'L13',
+            q: 'What does Auto-MDIX do on modern Ethernet switches?',
+            opts: [
+              'Automatically detects cable type so either straight-through or crossover cables can be used between any devices.',
+              'Automatically assigns VLAN IDs.',
+              'Automatically negotiates IP addresses.',
+              'Automatically blocks broadcast storms.'
+            ],
+            ans: 0,
+            exp: '[L13] Auto-MDIX (Automatic Medium-Dependent Interface Crossover) removes the need to distinguish straight-through vs crossover cables.'
+          },
+          {
+            id: 's4m9', lec: 'L14',
+            q: 'In Classic Bluetooth, how many active stations can a single Piconet contain, and what layer is roughly equivalent to LLC?',
+            opts: [
+              'Up to 8 stations (1 Primary + 7 Secondary); L2CAP layer.',
+              'Up to 16 stations; Radio layer.',
+              'Up to 4 stations; Baseband layer.',
+              'Unlimited stations; Physical layer.'
+            ],
+            ans: 0,
+            exp: '[L14] A Bluetooth Piconet has up to 8 stations (1 Primary + 7 Secondary), and L2CAP (Logical Link Control and Adaptation Protocol) corresponds to LLC.'
+          },
+          {
+            id: 's4m10', lec: 'L15',
+            q: 'What is the main advantage of a Space-Division Crossbar switch compared to a Time-Slot Interchange (TSI) switch?',
+            opts: [
+              'Crossbar uses zero crosspoints.',
+              'Crossbar switching is instantaneous (no RAM buffering delay per time slot), whereas TSI introduces RAM storage/retrieval delay.',
+              'TSI has zero delay.',
+              'Crossbar can only handle 1 connection at a time.'
+            ],
+            ans: 1,
+            exp: '[L15] Space-division (crossbar) is instantaneous with parallel paths, while TSI needs no crosspoints but incurs RAM buffering delay.'
+          }
+        ],
+        written: [
+          {
+            id: 's4w1', lec: 'L10', pts: 3,
+            title: 'HDLC 8-Bit Control Field Decoding',
+            prompt: 'Decode each 8-bit HDLC Control field (identify Frame Type, P/F bit, and N(S)/N(R) or Command/Code):<br>(a) <code>0 101 1 010</code><br>(b) <code>10 11 0 100</code><br>(c) <code>11 00 1 010</code>',
+            solution: `
+              <pre class="mono-box">(a) 0 | 101 | 1 | 010  --> I-frame, N(S) = 5, P/F = 1, N(R) = 2
+(b) 10 | 11 | 0 | 100  --> S-frame, Code 11 = SREJ (Selective Reject), P/F = 0, N(R) = 4
+(c) 11 | 00 | 1 | 010  --> U-frame, Code 00 + 010 = DISC (Disconnect), P/F = 1</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt for each correctly decoded control field.</div>
+            `
+          },
+          {
+            id: 's4w2', lec: 'L10', pts: 3,
+            title: 'Stop-and-Wait vs Go-Back-N Total Transmission Time',
+            prompt: 'Distance = <strong>1,500 m</strong>, propagation speed = <strong>500 m/s</strong> (ignore transmission delay). Frame size = <strong>100 bits</strong>, total data = <strong>1,200 bits</strong>.<br>Calculate the total time to transmit all data using:<br>(a) <strong>Stop-and-Wait ARQ</strong><br>(b) <strong>Go-Back-N ARQ</strong> with window size <strong>N = 3</strong>.',
+            solution: `
+              <pre class="mono-box">• RTT = 2 × (1,500 m / 500 m/s) = 6 seconds
+• Total frames = 1,200 / 100 = 12 frames
+(a) Stop-and-Wait ARQ: 12 frames × 6 s = 72 seconds
+(b) Go-Back-N (N = 3): (12 / 3) rounds × 6 s = 4 × 6 = 24 seconds</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt RTT=6s &amp; 12 frames; 1 pt S&amp;W=72s; 1 pt GBN=24s.</div>
+            `
+          },
+          {
+            id: 's4w3', lec: 'L11', pts: 4,
+            title: 'CRC Receiver Verification (Syndrome Check)',
+            prompt: 'A receiver receives the 9-bit codeword <code>101101101</code> with generator polynomial <code>x³ + x² + 1</code> (<code>1101</code>).<br>Perform Modulo-2 division to find the 3-bit syndrome and state whether the frame is <strong>Accepted</strong> or <strong>Rejected</strong>.',
+            solution: `
+              <pre class="mono-box">         1 1 0 0 1 0
+       _______________
+1101 ) 1 0 1 1 0 1 1 0 1
+       1 1 0 1
+       -------
+         1 1 0 0
+         1 1 0 1
+         -------
+           0 0 1 1
+           0 0 0 0
+           -------
+             0 1 1 1
+             0 0 0 0
+             -------
+               1 1 1 0
+               1 1 0 1
+               -------
+                 0 1 1 1
+                 0 0 0 0
+                 -------
+                   1 1 1  --> Syndrome = 111 ≠ 000 ==> REJECT / DISCARD</pre>
+              <div><strong>Rubric (4 pts):</strong> 2 pts correct XOR division steps; 1 pt Syndrome = <code>111</code>; 1 pt decision = Rejected.</div>
+            `
+          },
+          {
+            id: 's4w4', lec: 'L13', pts: 3,
+            title: 'Ethernet Frame Length & Padding',
+            prompt: '(a) An IP packet of <strong>32 bytes</strong> is passed to Ethernet. Calculate the padding needed and total Ethernet frame size (both excluding and including Preamble+SFD).<br>(b) What happens if a <strong>1,600-byte</strong> IP packet is passed to standard Ethernet, and why are min=64B and max=1518B enforced?',
+            solution: `
+              <pre class="mono-box">(a) Min payload = 46 bytes --> Padding = 46 - 32 = 14 bytes.
+    Frame size (excl. Preamble/SFD) = 18 (Hdr+CRC) + 46 = 64 bytes.
+    Frame size (incl. 8B Preamble+SFD) = 72 bytes.
+(b) 1,600 bytes exceeds the 1,500-byte max payload (MTU), so it must be
+    fragmented at Layer 3 (IP) before Ethernet encapsulation.
+    • Min 64B: required for CSMA/CD collision detection (2 × Tp).
+    • Max 1518B: limits buffer memory cost & prevents 1 station monopolizing medium.</pre>
+              <div><strong>Rubric (3 pts):</strong> 1.5 pts for (a); 1.5 pts for (b).</div>
+            `
+          },
+          {
+            id: 's4w5', lec: 'L15', pts: 3,
+            title: 'Virtual Circuit Table Forwarding Trace',
+            prompt: `A packet from Host A with <code>VCI = 14</code> enters Switch 1 (Port 1). Trace the outgoing Port and new VCI at each switch using these VC tables:
+            <div class="code-block">Switch 1: In(P1, VCI 14) → Out(P3, VCI 66)<br>Switch 2: In(P1, VCI 66) → Out(P2, VCI 22)<br>Switch 3: In(P2, VCI 22) → Out(P3, VCI 77) → Host B</div>
+            State the (Port, VCI) leaving each switch and explain why VCI is a <em>local</em> address.`,
+            solution: `
+              <pre class="mono-box">• Leaving Switch 1: Port 3, VCI = 66
+• Leaving Switch 2: Port 2, VCI = 22
+• Leaving Switch 3: Port 3, VCI = 77 (delivered to Host B)
+• Local address: Each link independently assigns VCI numbers, keeping switch
+  lookup tables small and avoiding global VCI exhaustion.</pre>
+              <div><strong>Rubric (3 pts):</strong> 2 pts for tracing all 3 switches; 1 pt for explaining local significance.</div>
+            `
+          },
+          {
+            id: 's4w6', lec: 'L15', pts: 4,
+            title: 'Hybrid Time-Space-Time (TST) Switch',
+            prompt: 'A <strong>16 × 16</strong> Time-Space-Time (TST) switch divides its 16 inputs into <strong>4 groups of 4 inputs</strong> each.<br>(a) Compare the average delay (in time-units) of a pure 16-input TSI switch vs this TST switch.<br>(b) Explain why TST combines the benefits of both Time-Division and Space-Division switching.',
+            solution: `
+              <pre class="mono-box">(a) • Pure 16-input TSI average delay = 16 time-units.
+    • TST (4 groups of 4) average delay = 4 time-units (4× faster).
+(b) • Compared to pure Space-Division (16×16 = 256 crosspoints), the middle
+      space stage only needs a 4×4 crossbar (16 crosspoints), drastically
+      reducing hardware cost.
+    • Compared to pure TSI, splitting into 4 parallel TSI groups cuts RAM
+      buffering delay to one-fourth.</pre>
+              <div><strong>Rubric (4 pts):</strong> 2 pts for (a) 16 vs 4 time-units; 2 pts for (b) crosspoint reduction + delay reduction.</div>
+            `
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // SET 5: High-Probability Mixed Challenge & Scenarios
+      // -----------------------------------------------------------------------
+      {
+        id: 'set5',
+        badge: 'SET 5',
+        title: 'High-Probability Mixed Challenge',
+        subtitle: 'ชุดรวมโจทย์ประยุกต์ Wireshark, BDP, CRC, CSMA/CA, MAC & VLAN • 30 Points',
+        mcqs: [
+          {
+            id: 's5m1', lec: 'L9',
+            q: 'When a host sends a packet to an IP address on a DIFFERENT network, whose MAC address does it resolve using ARP?',
+            opts: [
+              'The final destination host\'s MAC address.',
+              'The Default Gateway (local router) interface\'s MAC address.',
+              'The DNS server\'s MAC address.',
+              'The broadcast MAC address FF:FF:FF:FF:FF:FF.'
+            ],
+            ans: 1,
+            exp: '[L9] Hosts only use ARP within their own LAN; for remote IPs, the host ARPs for its Default Gateway\'s MAC address.'
+          },
+          {
+            id: 's5m2', lec: 'L9',
+            q: 'Which statement accurately compares a Layer-2 Switch and a Layer-3 Router?',
+            opts: [
+              'Switch uses ASIC hardware (faster) and floods unknown destinations; Router is software-based (slower) and drops unknown destinations.',
+              'Router uses ASIC and floods unknown destinations; Switch drops them.',
+              'Both operate at Layer 2 using MAC addresses.',
+              'Switch PDU is Packet; Router PDU is Frame.'
+            ],
+            ans: 0,
+            exp: '[L9] Switch (L2, Frame, MAC, ASIC) floods unknown destinations; Router (L3, Packet, IP) drops unknown destinations.'
+          },
+          {
+            id: 's5m3', lec: 'L10',
+            q: 'Why can Go-Back-N ARQ cause an "avalanche effect" during heavy network congestion?',
+            opts: [
+              'Because it never retransmits lost frames.',
+              'Because losing 1 frame forces retransmission of all subsequent outstanding frames, worsening congestion and causing even more drops.',
+              'Because its receive window is too large.',
+              'Because it does not use CRC.'
+            ],
+            ans: 1,
+            exp: '[L10] Resending all outstanding frames after a single loss injects extra traffic into an already congested network, creating an avalanche effect.'
+          },
+          {
+            id: 's5m4', lec: 'L11',
+            q: 'If a link transmits at 4 Mbps and a noise burst lasts 5 µs, how many bits are affected?',
+            opts: [
+              '4 bits',
+              '10 bits',
+              '20 bits',
+              '40 bits'
+            ],
+            ans: 2,
+            exp: '[L11] 4 × 10^6 bps × 5 × 10^-6 s = 20 bits.'
+          },
+          {
+            id: 's5m5', lec: 'L11',
+            q: 'Which standard CRC polynomials are used in Ethernet LANs, HDLC, and ATM headers respectively?',
+            opts: [
+              'Ethernet = CRC-32, HDLC = CRC-16, ATM header = CRC-8',
+              'Ethernet = CRC-8, HDLC = CRC-32, ATM header = CRC-16',
+              'Ethernet = CRC-16, HDLC = CRC-8, ATM header = CRC-32',
+              'All three use CRC-10'
+            ],
+            ans: 0,
+            exp: '[L11] Standard CRCs: CRC-8 (ATM header), CRC-10 (ATM AAL), CRC-16 (HDLC), CRC-32 (LANs / Ethernet).'
+          },
+          {
+            id: 's5m6', lec: 'L12',
+            q: 'In Polling controlled-access networks, what is the difference between Select (SEL) and Poll?',
+            opts: [
+              'SEL is sent when the Primary wants to SEND data to a secondary; Poll is sent when the Primary asks if a secondary has data to send (secondary replies NAK if none).',
+              'Poll is for sending; SEL is for receiving.',
+              'Both are sent by secondary stations.',
+              'Polling is a random-access contention method.'
+            ],
+            ans: 0,
+            exp: '[L12] Primary sends SEL before transmitting to a secondary; Primary sends Poll to solicit data from a secondary (which replies NAK if idle).'
+          },
+          {
+            id: 's5m7', lec: 'L12',
+            q: 'Which key features were introduced in Wi-Fi 7 (IEEE 802.11be)?',
+            opts: [
+              'Multi-Link Operation (MLO), 320 MHz channels, and 4K-QAM.',
+              'Only 2.4 GHz band and 11 Mbps max speed.',
+              'CSMA/CD and Token Passing.',
+              'FDMA and 53-byte cells.'
+            ],
+            ans: 0,
+            exp: '[L12/L14] Wi-Fi 7 (802.11be) introduces Multi-Link Operation (MLO), 320 MHz channel width, and 4K-QAM modulation.'
+          },
+          {
+            id: 's5m8', lec: 'L13',
+            q: 'In what order are the bits of an Ethernet MAC address transmitted onto the wire?',
+            opts: [
+              'Right to left, MSB first.',
+              'Left to right (Byte 1 to Byte 6), and within each byte, LSB first to MSB last.',
+              'Left to right, MSB first.',
+              'Random order.'
+            ],
+            ans: 1,
+            exp: '[L13] Ethernet transmits Byte 1 to Byte 6 left-to-right, and within each byte LSB-first so the Unicast/Multicast bit arrives first.'
+          },
+          {
+            id: 's5m9', lec: 'L14',
+            q: 'How does ADSL allow simultaneous voice calls and high-speed Internet over a twisted-pair local loop?',
+            opts: [
+              'Using FDM to split bandwidth into Voice (0–4 kHz), Upstream, and Downstream bands, separated at the central office by a DSLAM.',
+              'Using CSMA/CD.',
+              'Using 53-byte ATM cells only.',
+              'By disconnecting the telephone during downloads.'
+            ],
+            ans: 0,
+            exp: '[L14] ADSL splits the ~1.1 MHz bandwidth via FDM into Voice, Upstream, and Downstream bands, terminated at the telco by a DSLAM.'
+          },
+          {
+            id: 's5m10', lec: 'L14',
+            q: 'In SONET Ring networks, how do UPSR and BLSR differ?',
+            opts: [
+              'UPSR is unidirectional (1 working + 1 protection ring); BLSR is bidirectional (2 working + 2 protection rings) with Automatic Protection Switching (APS).',
+              'UPSR has no protection ring; BLSR has 1.',
+              'BLSR is slower than UPSR.',
+              'UPSR uses copper; BLSR uses wireless.'
+            ],
+            ans: 0,
+            exp: '[L14] UPSR uses 1 working + 1 protection ring (unidirectional), while BLSR uses 2 working + 2 protection rings (bidirectional) with APS.'
+          }
+        ],
+        written: [
+          {
+            id: 's5w1', lec: 'L9', pts: 3,
+            title: 'Wireshark DHCP & ARP Capture Analysis',
+            prompt: `Analyze this Wireshark capture summary:
+            <table class="data-tbl">
+              <tr><th>No.</th><th>Src</th><th>Dst</th><th>Proto</th><th>Info</th></tr>
+              <tr><td>1</td><td>0.0.0.0</td><td>255.255.255.255</td><td>DHCP</td><td>Discover (Client MAC: 00:0b:82:01:fc:42)</td></tr>
+              <tr><td>2</td><td>192.168.0.1</td><td>192.168.0.10</td><td>DHCP</td><td>Offer (Your IP: 192.168.0.10)</td></tr>
+              <tr><td>3</td><td>00:0b:82:01:fc:42</td><td>ff:ff:ff:ff:ff:ff</td><td>ARP</td><td>Who has 192.168.0.1? Tell 192.168.0.10</td></tr>
+              <tr><td>4</td><td>00:08:74:ad:f1:9b</td><td>00:0b:82:01:fc:42</td><td>ARP</td><td>192.168.0.1 is at 00:08:74:ad:f1:9b</td></tr>
+            </table>
+            Identify: (a) Client MAC &amp; Assigned IP, (b) DHCP Server/Gateway IP &amp; MAC, and (c) UDP ports used by DHCP Client and Server.`,
+            solution: `
+              <pre class="mono-box">(a) Client MAC = 00:0b:82:01:fc:42, Assigned IP = 192.168.0.10
+(b) Server/Gateway IP = 192.168.0.1, Gateway MAC = 00:08:74:ad:f1:9b
+(c) DHCP Client UDP Port = 68; DHCP Server UDP Port = 67</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt each for (a), (b), and (c).</div>
+            `
+          },
+          {
+            id: 's5w2', lec: 'L10', pts: 4,
+            title: 'BDP & Minimum Sequence Number Bits (GBN vs SR)',
+            prompt: 'A link has bandwidth <strong>10 Mbps</strong>, <strong>RTT = 16 ms</strong>, and frame size = <strong>2,000 bits</strong>.<br>(a) Calculate the Bandwidth-Delay Product (BDP).<br>(b) How many frames must be in flight to achieve 100% link utilization?<br>(c) Find the minimum sequence number bits <code>m</code> required for <strong>Go-Back-N</strong> vs <strong>Selective Repeat</strong>.',
+            solution: `
+              <pre class="mono-box">(a) BDP = 10 × 10⁶ bps × 16 × 10⁻³ s = 160,000 bits
+(b) Frames needed = 160,000 / 2,000 = 80 frames
+(c) • Go-Back-N: 2^m - 1 >= 80  =>  2^m >= 81   =>  m = 7 bits (Ws max = 127)
+    • Selective Repeat: 2^(m-1) >= 80  =>  2^m >= 160  =>  m = 8 bits (Ws max = 128)</pre>
+              <div><strong>Rubric (4 pts):</strong> 1 pt BDP (160,000); 1 pt 80 frames; 1 pt GBN m=7; 1 pt SR m=8.</div>
+            `
+          },
+          {
+            id: 's5w3', lec: 'L11', pts: 4,
+            title: 'CRC Polynomial Division & Burst Error Guarantee',
+            prompt: 'Given Dataword = <code>x⁵ + x³ + 1</code> (<code>101001</code>) and Generator = <code>x³ + x + 1</code> (<code>1011</code>).<br>(a) Compute the 3-bit CRC remainder and 9-bit codeword.<br>(b) What is the maximum burst error length guaranteed to be detected by this generator?',
+            solution: `
+              <pre class="mono-box">(a) Augmented dividend = 101001000
+    1010 XOR 1011 = 0001 -> bring down 0,1,0 -> 1010 XOR 1011 = 0001 -> bring down 0,0 -> 100
+    3-bit Remainder = 100 (x²)
+    Final 9-bit Codeword = 101001100 (x⁸ + x⁶ + x³ + x²)
+(b) Degree k = 3 ==> Guaranteed to detect all burst errors of length <= 3 bits.</pre>
+              <div><strong>Rubric (4 pts):</strong> 2 pts division steps; 1 pt codeword <code>101001100</code>; 1 pt max burst = 3 bits.</div>
+            `
+          },
+          {
+            id: 's5w4', lec: 'L12', pts: 3,
+            title: 'Wireless CSMA/CA + RTS/CTS & NAV Timeline',
+            prompt: 'Station A sends DATA to Station B using IEEE 802.11 CSMA/CA with RTS/CTS. Station C is hidden from A but within range of B.<br>(a) Write the exact sequence of interframe spaces and frames from start to finish.<br>(b) Explain how Station C knows to stay silent and avoid colliding with A\'s DATA.',
+            solution: `
+              <pre class="mono-box">(a) DIFS + Random Backoff -> RTS -> SIFS -> CTS -> SIFS -> DATA -> SIFS -> ACK
+(b) Station C cannot hear A's RTS, but it hears B's CTS frame. The CTS contains
+    a Duration field, so C sets its NAV (Network Allocation Vector) > 0 and
+    defers transmission until the DATA + ACK exchange completes.</pre>
+              <div><strong>Rubric (3 pts):</strong> 1.5 pts exact timeline with DIFS/SIFS; 1.5 pts CTS -> Duration -> NAV explanation.</div>
+            `
+          },
+          {
+            id: 's5w5', lec: 'L13', pts: 3,
+            title: 'MAC Address Classification & OUI Structure',
+            prompt: '(a) Classify each MAC address as <strong>Unicast</strong>, <strong>Multicast</strong>, or <strong>Broadcast</strong> (justify using the 2nd hex digit in binary):<br>1) <code>4A:30:10:21:10:1A</code> &nbsp; 2) <code>01:00:5E:00:00:FB</code> &nbsp; 3) <code>FF:FF:FF:FF:FF:FF</code> &nbsp; 4) <code>00:60:2F:3A:07:BC</code><br>(b) In MAC #4, identify the 24-bit <strong>OUI</strong> vs 24-bit <strong>Vendor-assigned</strong> portion.',
+            solution: `
+              <pre class="mono-box">(a) 1) 4A -> A = 1010₂ (even, LSB=0) ==> Unicast
+    2) 01 -> 1 = 0001₂ (odd,  LSB=1) ==> Multicast
+    3) FF:FF:FF:FF:FF:FF (all 1s)    ==> Broadcast
+    4) 00 -> 0 = 0000₂ (even, LSB=0) ==> Unicast
+(b) OUI (first 24 bits) = 00:60:2F  |  Vendor-assigned (last 24 bits) = 3A:07:BC</pre>
+              <div><strong>Rubric (3 pts):</strong> 2 pts for classifying all 4 MACs with justification; 1 pt for OUI vs Vendor split.</div>
+            `
+          },
+          {
+            id: 's5w6', lec: 'L15', pts: 3,
+            title: 'IEEE 802.1Q VLAN Trunking Broadcast Scenario',
+            prompt: 'Switch S1 has PC1 (Port 1, VLAN 10) and PC2 (Port 2, VLAN 20). Switch S2 has PC4 (Port 1, VLAN 10) and PC5 (Port 2, VLAN 20). S1 and S2 are linked by an <strong>802.1Q Trunk</strong>.<br>PC1 sends a Layer-2 Broadcast.<br>(a) Which PCs receive the broadcast?<br>(b) Where is the 4-byte 802.1Q tag added and removed, and why must the FCS be recalculated?',
+            solution: `
+              <pre class="mono-box">(a) ONLY PC4 (VLAN 10 on S2) receives the broadcast. PC2 and PC5 (VLAN 20)
+    are in a separate broadcast domain and do NOT receive it.
+(b) • S1 adds the 4-byte 802.1Q tag (VID=10) before sending onto the Trunk.
+    • S2 reads VID=10 and removes the 4-byte tag before forwarding to PC4.
+    • FCS (CRC-32) must be recalculated whenever the tag is added or removed
+      because modifying the frame header changes its checksum.</pre>
+              <div><strong>Rubric (3 pts):</strong> 1 pt only PC4 receives; 1 pt tag added at S1 &amp; removed at S2; 1 pt FCS recalculation reason.</div>
+            `
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORE_KEY = 'itcs217_offline_mock_v2';
+    let currentSetIdx = 0;
+    let store = loadStore();
+
+    function blankSetState() {
+      return { mcqs: {}, work: {}, scores: {}, revealed: {}, submitted: false };
+    }
+    function loadStore() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORE_KEY));
+        if (s && typeof s === 'object') return s;
+      } catch (e) {}
+      const init = {};
+      EXAM_SETS.forEach(x => { init[x.id] = blankSetState(); });
+      return init;
+    }
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+    function getSet() { return EXAM_SETS[currentSetIdx]; }
+    function getSt(id) {
+      if (!store[id]) store[id] = blankSetState();
+      return store[id];
+    }
+
+    // =========================================================================
+    // 4. TIMER (120 MIN)
+    // =========================================================================
+    let timerSec = 120 * 60;
+    let timerId = null;
+    function renderTimer() {
+      const m = Math.floor(timerSec / 60);
+      const s = timerSec % 60;
+      const el = document.getElementById('timerDisplay');
+      el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      el.classList.toggle('urgent', timerSec <= 600);
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerId) {
+        clearInterval(timerId); timerId = null; btn.textContent = 'Start';
+      } else {
+        btn.textContent = 'Pause';
+        timerId = setInterval(() => {
+          if (timerSec > 0) { timerSec--; renderTimer(); }
+          else { clearInterval(timerId); timerId = null; btn.textContent = 'Start'; showToast('⏰ Time is up! (หมดเวลา 120 นาที)'); }
+        }, 1000);
+      }
+    }
+    function resetTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      timerSec = 120 * 60;
+      document.getElementById('timerToggleBtn').textContent = 'Start';
+      renderTimer();
+    }
+
+    // =========================================================================
+    // 5. SCORING & GRADE
+    // =========================================================================
+    function calcScore(setObj) {
+      const st = getSt(setObj.id);
+      let partA = 0;
+      setObj.mcqs.forEach(m => { if (st.mcqs[m.id] === m.ans) partA += 1; });
+      let partB = 0;
+      setObj.written.forEach(w => {
+        if (typeof st.scores[w.id] === 'number') partB += st.scores[w.id];
+      });
+      return { partA, partB, total: partA + partB };
+    }
+    function getGrade(total) {
+      const p = (total / 30) * 100;
+      if (p >= 80) return { g: 'A',  c: 'var(--emerald)' };
+      if (p >= 75) return { g: 'B+', c: 'var(--cyan)' };
+      if (p >= 70) return { g: 'B',  c: '#60a5fa' };
+      if (p >= 65) return { g: 'C+', c: 'var(--indigo)' };
+      if (p >= 60) return { g: 'C',  c: 'var(--amber)' };
+      if (p >= 50) return { g: 'D',  c: '#fb923c' };
+      return { g: 'F', c: 'var(--rose)' };
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function renderBlueprint() {
+      document.getElementById('blueprintGrid').innerHTML = BLUEPRINT.map(b => `
+        <div class="bp-item">
+          <div class="bp-top">
+            <span><strong style="color:var(--cyan);font-family:var(--font-mono)">${b.lec}</strong> — ${b.name}</span>
+            <strong style="font-family:var(--font-mono)">~${b.pct}%</strong>
+          </div>
+          <div class="bp-bar-track">
+            <div class="bp-bar-fill" style="width:${b.pct * 4}%;background:${b.color};"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTabs() {
+      document.getElementById('setTabs').innerHTML = EXAM_SETS.map((s, idx) => {
+        const st = getSt(s.id);
+        const sc = calcScore(s);
+        const active = idx === currentSetIdx ? 'active' : '';
+        const scoreTxt = st.submitted ? `${sc.total}/30` : '30 pts';
+        const scoreColor = st.submitted ? (sc.total >= 24 ? 'var(--emerald)' : sc.total >= 18 ? 'var(--cyan)' : 'var(--amber)') : 'var(--text-muted)';
+        return `
+          <button class="set-tab ${active}" onclick="selectSet(${idx})">
+            <div class="set-tab-top">
+              <span class="set-tab-num">${s.badge}</span>
+              <span class="set-tab-score" style="color:${scoreColor}">${scoreTxt}</span>
+            </div>
+            <div class="set-tab-title">${s.title}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      const setObj = getSet();
+      const st = getSt(setObj.id);
+      const sc = calcScore(setObj);
+
+      document.getElementById('bannerBadge').textContent = setObj.badge;
+      document.getElementById('bannerTitle').textContent = setObj.title;
+      document.getElementById('bannerSub').textContent = setObj.subtitle;
+      document.getElementById('bannerScore').textContent = st.submitted ? `${sc.total} / 30` : `-- / 30`;
+      document.getElementById('partABadge').textContent = st.submitted ? `${sc.partA} / 10 pts` : `10 pts`;
+      document.getElementById('partBBadge').textContent = `${sc.partB} / 20 pts`;
+
+      document.getElementById('mcqProgress').textContent = `${Object.keys(st.mcqs).length}/10`;
+      document.getElementById('writtenProgress').textContent = `${Object.keys(st.scores).length}/6`;
+
+      // Summary Dashboard
+      const dash = document.getElementById('summaryDash');
+      if (st.submitted) {
+        dash.classList.remove('hidden');
+        const gr = getGrade(sc.total);
+        const pct = ((sc.total / 30) * 100).toFixed(1);
+
+        const lecMap = {};
+        setObj.mcqs.forEach(m => {
+          if (!lecMap[m.lec]) lecMap[m.lec] = { e: 0, m: 0 };
+          lecMap[m.lec].m += 1;
+          if (st.mcqs[m.id] === m.ans) lecMap[m.lec].e += 1;
+        });
+        setObj.written.forEach(w => {
+          if (!lecMap[w.lec]) lecMap[w.lec] = { e: 0, m: 0 };
+          lecMap[w.lec].m += w.pts;
+          if (typeof st.scores[w.id] === 'number') lecMap[w.lec].e += st.scores[w.id];
+        });
+
+        const lecHtml = Object.keys(lecMap).sort((a,b) => parseInt(a.slice(1)) - parseInt(b.slice(1))).map(k => {
+          const it = lecMap[k];
+          const p = it.m ? Math.round((it.e / it.m) * 100) : 0;
+          const barCol = p >= 75 ? 'var(--emerald)' : p >= 50 ? 'var(--amber)' : 'var(--rose)';
+          return `
+            <div class="bp-item">
+              <div class="bp-top">
+                <strong style="color:var(--cyan);font-family:var(--font-mono)">${k}</strong>
+                <span style="font-family:var(--font-mono)">${it.e}/${it.m} (${p}%)</span>
+              </div>
+              <div class="bp-bar-track"><div class="bp-bar-fill" style="width:${p}%;background:${barCol};"></div></div>
+            </div>
+          `;
+        }).join('');
+
+        dash.innerHTML = `
+          <div class="dash-top">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);text-transform:uppercase;">Exam Results Summary</div>
+              <div style="font-size:26px;font-weight:800;color:#fff;margin-top:2px;">
+                Total: <span style="font-family:var(--font-mono);color:var(--cyan)">${sc.total} / 30</span>
+                <span style="font-size:16px;color:var(--text-muted);margin-left:6px;">(${pct}%)</span>
+              </div>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">กดปุ่มคะแนน (0 ถึงเต็ม) ในแต่ละข้อของ Part B เพื่ออัปเดตคะแนนรวมและกราฟรายบทแบบเรียลไทม์</p>
+            </div>
+            <div class="dash-metrics">
+              <div class="metric-box"><div class="metric-lbl">Part A</div><div class="metric-val">${sc.partA}/10</div></div>
+              <div class="metric-box"><div class="metric-lbl">Part B</div><div class="metric-val">${sc.partB}/20</div></div>
+              <div class="metric-box"><div class="metric-lbl">Est. Grade</div><div class="metric-val" style="color:${gr.c}">${gr.g}</div></div>
+            </div>
+          </div>
+          <div class="lec-grid">${lecHtml}</div>
+        `;
+      } else {
+        dash.classList.add('hidden');
+      }
+
+      // Render Part A
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('partAContainer').innerHTML = setObj.mcqs.map((m, i) => {
+        const chosen = st.mcqs[m.id];
+        return `
+          <div class="q-card">
+            <div class="q-top">
+              <div class="q-text"><span class="q-num">Q${i + 1}.</span>${m.q}</div>
+              <span class="pill pill-slate" style="flex-shrink:0">${m.lec} • 1 pt</span>
+            </div>
+            <div class="opt-list">
+              ${m.opts.map((o, oi) => {
+                let cls = '';
+                if (st.submitted) {
+                  if (oi === m.ans) cls = 'correct';
+                  else if (chosen === oi) cls = 'wrong';
+                } else if (chosen === oi) {
+                  cls = 'selected';
+                }
+                return `
+                  <button class="opt-btn ${cls}" onclick="pickMcq('${m.id}', ${oi})">
+                    <span class="opt-letter">${letters[oi]}</span>
+                    <span>${o}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${st.submitted ? `
+              <div class="exp-box">
+                <strong style="color:${chosen === m.ans ? 'var(--emerald)' : 'var(--rose)'}">
+                  ${chosen === m.ans ? '✓ Correct (+1 pt)' : '✗ Incorrect (0 pt)'}
+                </strong> — ${m.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Render Part B
+      document.getElementById('partBContainer').innerHTML = setObj.written.map((w, i) => {
+        const isOpen = st.submitted || !!st.revealed[w.id];
+        const myScore = st.scores[w.id];
+        const scoreDisplay = typeof myScore === 'number' ? `${myScore} / ${w.pts} pts` : `-- / ${w.pts} pts`;
+
+        let scoreBtnsHtml = '';
+        for (let p = 0; p <= w.pts; p++) {
+          let activeCls = '';
+          if (myScore === p) {
+            activeCls = p === w.pts ? 'active-full' : p === 0 ? 'active-zero' : 'active-part';
+          }
+          scoreBtnsHtml += `<button class="sc-btn ${activeCls}" onclick="setPartBScore('${w.id}', ${p})">${p}</button>`;
+        }
+
+        const savedWork = (st.work[w.id] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `
+          <div class="q-card">
+            <div class="q-top">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                  <span style="font-family:var(--font-mono);font-size:12px;font-weight:800;color:var(--indigo);">Problem ${i + 1}</span>
+                  <span class="pill pill-slate">${w.lec}</span>
+                </div>
+                <div class="q-text">${w.title}</div>
+              </div>
+              <span class="pill pill-indigo" style="flex-shrink:0">${scoreDisplay}</span>
+            </div>
+
+            <div style="font-size:14px;color:#e2e8f0;">${w.prompt}</div>
+
+            <textarea class="work-area" placeholder="Type your working / final answer here..."
+              oninput="saveWork('${w.id}', this.value)">${savedWork}</textarea>
+
+            <div class="no-print">
+              <button class="btn btn-cyan" onclick="toggleSol('${w.id}')">
+                ${isOpen ? '▾ Hide Worked Solution & Rubric' : '▸ Show Worked Solution & Rubric'}
+              </button>
+            </div>
+
+            ${isOpen ? `
+              <div class="sol-box">
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);text-transform:uppercase;">Worked Solution &amp; Grading Rubric</div>
+                ${w.solution}
+                <div class="rubric-bar no-print">
+                  <span style="font-size:12px;font-weight:700;color:#fff;">Self-Grade Partial Credit (เลือกคะแนนที่ได้):</span>
+                  <div class="score-btns">${scoreBtnsHtml}</div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. ACTIONS
+    // =========================================================================
+    function toggleBlueprint() {
+      document.getElementById('blueprintPanel').classList.toggle('hidden');
+    }
+    function selectSet(idx) {
+      currentSetIdx = idx;
+      renderTabs();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function pickMcq(id, oi) {
+      const st = getSt(getSet().id);
+      if (st.submitted) return;
+      st.mcqs[id] = oi;
+      saveStore();
+      renderAll();
+    }
+    function saveWork(id, val) {
+      const st = getSt(getSet().id);
+      st.work[id] = val;
+      saveStore();
+    }
+    function toggleSol(id) {
+      const st = getSt(getSet().id);
+      st.revealed[id] = !st.revealed[id];
+      saveStore();
+      renderAll();
+    }
+    function setPartBScore(id, pts) {
+      const st = getSt(getSet().id);
+      st.scores[id] = pts;
+      saveStore();
+      renderTabs();
+      renderAll();
+    }
+    function submitExam() {
+      const setObj = getSet();
+      const st = getSt(setObj.id);
+      st.submitted = true;
+      setObj.written.forEach(w => { st.revealed[w.id] = true; });
+      saveStore();
+      renderTabs();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('✅ Exam submitted! Review solutions & self-grade Part B.');
+    }
+    function openResetModal() {
+      document.getElementById('resetSetLabel').textContent = getSet().badge;
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+    function confirmReset() {
+      store[getSet().id] = blankSetState();
+      saveStore();
+      closeResetModal();
+      renderTabs();
+      renderAll();
+      showToast(`↺ ${getSet().badge} has been reset.`);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // Init
+    renderBlueprint();
+    renderTabs();
+    renderAll();
+    renderTimer();
+  </script>
+</body>
+</html>
